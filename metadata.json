@@ -1,0 +1,9 @@
+{
+  "name": "Garuda International Airport",
+  "description": "India's premier aviation gateway. A high-end airport portal featuring real-time flight tracking across Indian cities, secure INR booking systems, and a dedicated AI travel assistant for international travelers.",
+  "requestFramePermissions": [
+    "camera",
+    "geolocation"
+  ],
+  "majorCapabilities": []
+}

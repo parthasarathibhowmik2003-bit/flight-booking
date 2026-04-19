@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Helvetica Neue", Arial, sans-serif;
+  
+  --color-orbital-blue: #0B1F3A;
+  --color-orbital-cyan: #00D1FF;
+  --color-orbital-orange: #FF8A00;
+  --color-orbital-mint: #00FFD1;
+  --color-orbital-red: #FF4B4B;
+  
+  --bg-orbital-glass: rgba(255, 255, 255, 0.05);
+  --border-orbital: rgba(255, 255, 255, 0.1);
+}
+
+@layer base {
+  body {
+    @apply bg-orbital-blue text-white overflow-x-hidden;
+  }
+}
+
+.glass-morphism {
+  @apply bg-white/5 backdrop-blur-md border border-white/10;
+}
+
+.orbital-search-container {
+  @apply bg-white/5 backdrop-blur-[10px] border border-white/10 rounded-xl p-8;
+}
+
+.btn-orbital-primary {
+  @apply bg-orbital-orange text-white font-bold px-8 py-3 rounded-md transition-all hover:brightness-110 active:scale-95;
+}
+
+.text-orbital-cyan {
+  @apply text-orbital-cyan;
+}
+

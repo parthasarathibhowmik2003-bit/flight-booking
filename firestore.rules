@@ -1,0 +1,71 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 3. Primitives
+    function isSignedIn() { return request.auth != null; }
+    function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    function isAdmin() { 
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == "psb303293@gmail.com"
+      );
+    }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isVerified() { return request.auth.token.email_verified == true; }
+
+    // 2. Validation Blueprints
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'email']) &&
+             data.uid == request.auth.uid &&
+             data.email is string && data.email.size() <= 200 &&
+             (!('passportNumber' in data) || (data.passportNumber is string && data.passportNumber.size() <= 20)) &&
+             (!('nationality' in data) || (data.nationality is string && data.nationality.size() <= 50));
+    }
+
+    function isValidFlight(data) {
+      return data.keys().hasAll(['flightNumber', 'airline', 'origin', 'destination', 'departureTime', 'arrivalTime', 'status']) &&
+             data.flightNumber is string && data.flightNumber.size() <= 20 &&
+             data.origin is string && data.origin.size() <= 100 &&
+             data.destination is string && data.destination.size() <= 100 &&
+             data.status in ['Scheduled', 'On Time', 'Delayed', 'Boarding', 'Landed', 'Cancelled'];
+    }
+
+    function isValidBooking(data) {
+      return data.keys().hasAll(['bookingId', 'userId', 'flightId', 'status', 'createdAt']) &&
+             data.userId == request.auth.uid &&
+             data.bookingId is string && data.bookingId.size() <= 128 &&
+             data.status in ['Confirmed', 'Cancelled'] &&
+             data.createdAt == request.time;
+    }
+
+    // 4. Resource Matchers
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUser(incoming());
+      allow update: if isOwner(userId) && isValidUser(incoming()) && 
+                    incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'passportNumber', 'nationality', 'phoneNumber']);
+    }
+
+    match /flights/{flightId} {
+      allow get, list: if true; // Public access for flight board
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /bookings/{bookingId} {
+      allow get: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && isValidBooking(incoming()) && 
+                    exists(/databases/$(database)/documents/flights/$(incoming().flightId));
+      allow update: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin()) &&
+                    incoming().diff(existing()).affectedKeys().hasOnly(['status']) &&
+                    incoming().status == 'Cancelled';
+    }
+  }
+}

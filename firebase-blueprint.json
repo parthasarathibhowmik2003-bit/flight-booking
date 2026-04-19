@@ -1,0 +1,67 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile information",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "passportNumber": { "type": "string" },
+        "nationality": { "type": "string" },
+        "phoneNumber": { "type": "string" }
+      },
+      "required": ["uid", "email"]
+    },
+    "Flight": {
+      "title": "Flight",
+      "description": "Flight schedule and status information",
+      "type": "object",
+      "properties": {
+        "flightNumber": { "type": "string" },
+        "airline": { "type": "string" },
+        "origin": { "type": "string" },
+        "destination": { "type": "string" },
+        "departureTime": { "type": "string", "format": "date-time" },
+        "arrivalTime": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["Scheduled", "On Time", "Delayed", "Boarding", "Landed", "Cancelled"] },
+        "gate": { "type": "string" },
+        "terminal": { "type": "string" },
+        "price": { "type": "number" },
+        "seatsAvailable": { "type": "integer" }
+      },
+      "required": ["flightNumber", "airline", "origin", "destination", "departureTime", "arrivalTime", "status"]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Flight booking record",
+      "type": "object",
+      "properties": {
+        "bookingId": { "type": "string" },
+        "userId": { "type": "string" },
+        "flightId": { "type": "string" },
+        "passengerName": { "type": "string" },
+        "passengerPassport": { "type": "string" },
+        "seatNumber": { "type": "string" },
+        "status": { "type": "string", "enum": ["Confirmed", "Cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["bookingId", "userId", "flightId", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Public and private user profile data"
+    },
+    "/flights/{flightId}": {
+      "schema": "Flight",
+      "description": "Global flight schedules"
+    },
+    "/bookings/{bookingId}": {
+      "schema": "Booking",
+      "description": "Individual passenger bookings"
+    }
+  }
+}
